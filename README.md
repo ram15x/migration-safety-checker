@@ -18,7 +18,6 @@ For each state (baseline, mid-backfill, after each phase) it runs up to four che
 | new | new app's tests | the new version needs something the migration hasn't delivered yet |
 | forward | old app writes, new app reads | rows the old version creates that the new version can't use |
 | rollback | new app writes, old app reads | rows the new version creates that a rollback can't read |
-
 | live data | old and new app write rows, then the phase is applied over them | a migration that fails on rows the running versions created (NOT NULL over NULLs, a unique index over duplicates, a constraint over old values) |
 
 The live-data check applies each phase on top of rows the versions running before it just wrote, so a migration that cannot apply to production data is reported as a migration failure, not as a later symptom. Each version writes `live_rows` rows (default 2, because some failures, such as a unique index, only appear with more than one row). It is skipped for a phase when no `write` command is configured, and can be turned off with `live: false`.
